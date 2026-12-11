@@ -7,13 +7,13 @@ return baseclass.extend({
 		ui.menu.load().then((tree) => {
 			this.render(tree);
 			this.initSidebar();
-
+		}).catch((err) => {
+			console.error('OpenTomato menu loading failed:', err);
+		}).then(() => {
 			const loading = document.querySelector('.main > .loading');
 
 			if (loading)
 				loading.style.display = 'none';
-		}).catch((err) => {
-			console.error('OpenTomato menu loading failed:', err);
 		});
 	},
 
@@ -247,7 +247,7 @@ return baseclass.extend({
 				mainLeft.style.visibility = '';
 			}
 		});
-		
+
 		if (this.isMobile)
 			this.setSidebarState(false);
 		else {
