@@ -34,7 +34,7 @@ LuCI| 新版 LuCI 架构
 - 官方 OpenWrt LuCI 25.12： 作为架构适配和兼容性标准。
 - luci-theme-material： 借鉴已经验证过的新版 LuCI 适配经验，减少重复踩坑。
 
-Material 仅作为技术参考，本项目不依赖 Material，也不会移植其主题视觉设计或无关代码。
+Material 仅作为技术参考。本项目不依赖 Material，也不会移植其主题视觉设计或无关代码。
 
 项目目录
 
@@ -116,4 +116,4 @@ https://github.com/openwrt/openwrt
 
 本项目采用 Apache License 2.0 开源许可证。
 
-如果仓库中包含 "LICENSE" 文件，请以该文件中的许可证条款为准。
+许可证条款以仓库中的 "LICENSE" 文件为准。
