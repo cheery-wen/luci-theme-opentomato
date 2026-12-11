@@ -7,6 +7,7 @@ return baseclass.extend({
 		ui.menu.load().then((tree) => {
 			this.render(tree);
 			this.initSidebar();
+			this.initLegacyLayout();
 		}).catch((err) => {
 			console.error('OpenTomato menu loading failed:', err);
 		}).then(() => {
@@ -255,5 +256,19 @@ return baseclass.extend({
 			mainLeft.style.visibility = '';
 			mask.style.display = 'none';
 		}
+	},
+
+	initLegacyLayout() {
+		document.querySelectorAll('legend').forEach((legend) => {
+			if (legend.nextElementSibling?.classList.contains('panel-title'))
+				return;
+
+			const title = document.createElement('span');
+
+			title.className = 'panel-title';
+			title.textContent = legend.textContent;
+
+			legend.after(title);
+		});
 	}
 });
