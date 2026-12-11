@@ -6,6 +6,7 @@ return baseclass.extend({
 	__init__() {
 		ui.menu.load().then((tree) => {
 			this.render(tree);
+			this.initSidebar();
 
 			const loading = document.querySelector('.main > .loading');
 
@@ -187,5 +188,72 @@ return baseclass.extend({
 				dispatchpath,
 				level + 1
 			);
+	},
+
+	initSidebar() {
+		const toggle = document.querySelector('.showSide');
+		const mask = document.querySelector('.darkMask');
+		const mainLeft = document.querySelector('.main-left');
+		const mainRight = document.querySelector('.main-right');
+
+		if (!toggle || !mask || !mainLeft || !mainRight)
+			return;
+
+		this.sidebarOpen = false;
+		this.isMobile = window.innerWidth <= 992;
+
+		this.setSidebarState = (open) => {
+			if (!this.isMobile)
+				return;
+
+			this.sidebarOpen = open;
+
+			mainLeft.style.width = open ? '18rem' : '0';
+			mainLeft.style.visibility = open ? 'visible' : 'hidden';
+
+			mask.style.display = open ? 'block' : 'none';
+			mainRight.style.overflowY = open ? 'hidden' : '';
+		};
+
+		toggle.addEventListener('click', () => {
+			if (!this.isMobile)
+				return;
+
+			this.setSidebarState(!this.sidebarOpen);
+		});
+
+		mask.addEventListener('click', () => {
+			this.setSidebarState(false);
+		});
+
+		window.addEventListener('resize', () => {
+			const isMobile = window.innerWidth <= 992;
+
+			if (isMobile === this.isMobile)
+				return;
+
+			this.isMobile = isMobile;
+			this.sidebarOpen = false;
+
+			mask.style.display = 'none';
+			mainRight.style.overflowY = '';
+
+			if (isMobile) {
+				mainLeft.style.width = '0';
+				mainLeft.style.visibility = 'hidden';
+			}
+			else {
+				mainLeft.style.width = '';
+				mainLeft.style.visibility = '';
+			}
+		});
+		
+		if (this.isMobile)
+			this.setSidebarState(false);
+		else {
+			mainLeft.style.width = '';
+			mainLeft.style.visibility = '';
+			mask.style.display = 'none';
+		}
 	}
 });
