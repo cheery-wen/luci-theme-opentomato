@@ -18,9 +18,8 @@ return baseclass.extend({
 
 	render(tree) {
 		const dispatchpath = L.env.dispatchpath || [];
-		const requestpath = L.env.requestpath || [];
 
-		this.renderModeMenu(tree, requestpath);
+		this.renderModeMenu(tree);
 
 		if (dispatchpath.length >= 3) {
 			let node = tree;
@@ -36,18 +35,19 @@ return baseclass.extend({
 		}
 	},
 
-	renderModeMenu(tree, requestpath) {
+	renderModeMenu(tree) {
 		const container = document.querySelector('#modemenu');
 		const mainmenu = document.querySelector('#mainmenu');
+		const requestpath = L.env.requestpath || [];
+		const children = ui.menu.getChildren(tree);
 
 		if (!container || !mainmenu)
 			return;
 
-		const children = ui.menu.getChildren(tree);
-		const current = requestpath[0] || 'admin';
-
-		children.forEach((child) => {
-			const isActive = child.name === current;
+		children.forEach((child, index) => {
+			const isActive = requestpath.length
+				? child.name === requestpath[0]
+				: index === 0;
 
 			container.appendChild(E('li', {
 				'class': isActive ? 'active' : ''
@@ -78,16 +78,21 @@ return baseclass.extend({
 			const submenu = ui.menu.getChildren(child);
 
 			if (submenu.length > 0) {
-				const li = E('li', { 'class': 'slide' });
+				const isExpanded = requestpath[1] === child.name;
+				const li = E('li', {
+					'class': 'slide' + (isExpanded ? ' active' : '')
+				});
 
 				const link = E('a', {
-					'class': 'menu',
+					'class': 'menu' + (isExpanded ? ' active' : ''),
 					'href': '#',
-					'data-title': _(child.title)
+					'data-title': _(child.title),
+					'aria-expanded': isExpanded ? 'true' : 'false'
 				}, [ _(child.title) ]);
 
 				const sublist = E('ul', {
-					'class': 'slide-menu'
+					'class': 'slide-menu',
+					'style': isExpanded ? 'display:block' : 'display:none'
 				});
 
 				submenu.forEach((item) => {
@@ -103,18 +108,17 @@ return baseclass.extend({
 							'data-title': _(item.title)
 						}, [ _(item.title) ])
 					]));
-
-					if (isActive)
-						li.classList.add('active');
 				});
 
 				link.addEventListener('click', (ev) => {
 					ev.preventDefault();
 
-					const expanded = sublist.classList.contains('active');
+					const expanded = sublist.style.display !== 'none';
 
-					sublist.classList.toggle('active', !expanded);
+					sublist.style.display = expanded ? 'none' : 'block';
 					link.classList.toggle('active', !expanded);
+					li.classList.toggle('active', !expanded);
+					link.setAttribute('aria-expanded', expanded ? 'false' : 'true');
 				});
 
 				li.appendChild(link);
