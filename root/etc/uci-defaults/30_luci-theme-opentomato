@@ -1,0 +1,18 @@
+#!/bin/sh
+
+if [ "$PKG_UPGRADE" != 1 ] &&
+! uci -q get luci.themes.OpenTomato >/dev/null 2>&1; then
+
+uci set luci.themes.OpenTomato='/luci-static/opentomato'
+
+case "$(uci -q get luci.main.mediaurlbase)" in
+	""|"/luci-static/bootstrap"|"/luci-static/opentomato")
+		uci set luci.main.mediaurlbase='/luci-static/opentomato'
+		;;
+esac
+
+uci commit luci
+
+fi
+
+exit 0
