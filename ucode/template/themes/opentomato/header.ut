@@ -20,9 +20,9 @@
 
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="mobile-web-app-capable" content="yes">
-	<meta name="theme-color" content="#0099CC">
+	<meta name="theme-color" content="#161a33">
 	<meta name="msapplication-tap-highlight" content="no">
-	<meta name="msapplication-TileColor" content="#0099CC">
+	<meta name="msapplication-TileColor" content="#161a33">
 
 	<meta name="application-name"
 		content="{{ striptags(boardinfo.hostname ?? '?') }} - OpenTomato">
