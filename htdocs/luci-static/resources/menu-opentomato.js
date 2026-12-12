@@ -167,8 +167,7 @@ return baseclass.extend({
 		let activeName = null;
 
 		children.forEach((child) => {
-			const isActive =
-				dispatchpath[3 + level] === child.name;
+			const isActive = dispatchpath[3 + level] === child.name;
 
 			ul.appendChild(E('li', {
 				'class': 'tabmenu-item-%s %s'.format(
@@ -282,7 +281,7 @@ return baseclass.extend({
 
 			const elements = [ node, ...node.querySelectorAll('*') ];
 
-			/* Keep the original fieldset legend and its theme title in sync. */
+			/* Keep fieldset title and original legend synchronized. */
 			elements.forEach((element) => {
 				if (!element.matches('fieldset > legend'))
 					return;
@@ -297,10 +296,10 @@ return baseclass.extend({
 				element.after(title);
 			});
 
-			/* Wrap dynamic status tables without cloning or replacing them. */
+			/* Wrap official OpenWrt 25.12 status tables. */
 			elements.forEach((element) => {
 				if (!element.matches(
-					'#status_leases, #status_leases6, #wifi_assoclist_table'
+					'#lease_status_table, #lease6_status_table, #wifi_assoclist_table'
 				))
 					return;
 
@@ -315,8 +314,8 @@ return baseclass.extend({
 			});
 
 			/*
-			 * Identify physical port grids by their port icon images.
-			 * Do not apply this layout to ordinary logical interface cards.
+			 * Identify official physical port cards by their port icons.
+			 * Never change the original grid or logical interface cards.
 			 */
 			const cards = elements.filter((element) =>
 				element.matches('.ifacebox') &&
@@ -329,16 +328,12 @@ return baseclass.extend({
 				if (!parent)
 					return;
 
-				const allCards = Array.from(parent.querySelectorAll('.ifacebox'));
-
-				if (allCards.length === 0)
-					return;
-
-				const allArePortCards = allCards.every((card) =>
-					card.querySelector('.ifacebox-body img[src*="/icons/port_"]')
+				const portCards = Array.from(parent.children).filter((child) =>
+					child.matches('.ifacebox') &&
+					child.querySelector('.ifacebox-body img[src*="/icons/port_"]')
 				);
 
-				if (allArePortCards)
+				if (portCards.length > 0)
 					parent.classList.add('opentomato-port-grid');
 			});
 		};
