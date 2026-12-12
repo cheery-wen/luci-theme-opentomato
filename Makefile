@@ -17,7 +17,7 @@ define Package/luci-theme-opentomato/postrm
 #!/bin/sh
 
 case "$$1" in
-	upgrade) exit 0 ;;
+	*upgrade*) exit 0 ;;
 esac
 
 [ -n "$${IPKG_INSTROOT}" ] || {
