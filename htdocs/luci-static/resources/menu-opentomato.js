@@ -28,7 +28,14 @@ return baseclass.extend({
 			let url = '';
 
 			for (let i = 0; i < 3 && node; i++) {
-				node = node.children[dispatchpath[i]];
+				const children = node.children;
+
+				if (!children || !children[dispatchpath[i]]) {
+					node = null;
+					break;
+				}
+
+				node = children[dispatchpath[i]];
 				url += (url ? '/' : '') + dispatchpath[i];
 			}
 
@@ -55,7 +62,8 @@ return baseclass.extend({
 				'class': isActive ? 'active' : ''
 			}, [
 				E('a', {
-					'href': L.url(child.name)
+					'href': L.url(child.name),
+					'data-name': child.name
 				}, [ _(child.title) ])
 			]));
 
@@ -89,6 +97,7 @@ return baseclass.extend({
 					'class': 'menu' + (isExpanded ? ' active' : ''),
 					'href': '#',
 					'data-title': child.title,
+					'data-name': child.name,
 					'aria-expanded': isExpanded ? 'true' : 'false'
 				}, [ _(child.title) ]);
 
@@ -107,7 +116,8 @@ return baseclass.extend({
 					}, [
 						E('a', {
 							'href': L.url(itemUrl),
-							'data-title': item.title
+							'data-title': item.title,
+							'data-name': item.name
 						}, [ _(item.title) ])
 					]));
 				});
@@ -135,7 +145,8 @@ return baseclass.extend({
 				}, [
 					E('a', {
 						'href': L.url(childUrl),
-						'data-title': child.title
+						'data-title': child.title,
+						'data-name': child.name
 					}, [ _(child.title) ])
 				]));
 			}
@@ -166,7 +177,8 @@ return baseclass.extend({
 				)
 			}, [
 				E('a', {
-					'href': L.url(url, child.name)
+					'href': L.url(url, child.name),
+					'data-name': child.name
 				}, [ _(child.title) ])
 			]));
 
@@ -209,7 +221,7 @@ return baseclass.extend({
 
 			this.sidebarOpen = open;
 
-			mainLeft.style.width = open ? '18rem' : '0';
+			mainLeft.style.width = open ? '15rem' : '0';
 			mainLeft.style.visibility = open ? 'visible' : 'hidden';
 
 			mask.style.display = open ? 'block' : 'none';
