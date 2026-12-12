@@ -6,6 +6,8 @@
 	Adapted for official OpenWrt 25.12.
 #}
 
+{% if (!blank_page): %}
+
 				</div>
 			</div>
 
@@ -35,5 +37,8 @@
 
 		</div>
 	</div>
+
+{% endif %}
+
 </body>
 </html>
