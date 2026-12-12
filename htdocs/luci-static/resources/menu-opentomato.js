@@ -7,7 +7,7 @@ return baseclass.extend({
 		ui.menu.load().then((tree) => {
 			this.render(tree);
 			this.initSidebar();
-			this.initLegacyLayout();
+			this.initResponsiveLayout();
 		}).catch((err) => {
 			console.error('OpenTomato menu loading failed:', err);
 		}).then(() => {
@@ -270,17 +270,92 @@ return baseclass.extend({
 		}
 	},
 
-	initLegacyLayout() {
-		document.querySelectorAll('legend').forEach((legend) => {
-			if (legend.nextElementSibling?.classList.contains('panel-title'))
+	initResponsiveLayout() {
+		const root = document.getElementById('maincontent');
+
+		if (!root || this.contentObserver)
+			return;
+
+		const processNode = (node) => {
+			if (!node || node.nodeType !== Node.ELEMENT_NODE)
 				return;
 
-			const title = document.createElement('span');
+			const elements = [ node, ...node.querySelectorAll('*') ];
 
-			title.className = 'panel-title';
-			title.textContent = legend.textContent;
+			/* Keep the original fieldset legend and its theme title in sync. */
+			elements.forEach((element) => {
+				if (!element.matches('fieldset > legend'))
+					return;
 
-			legend.after(title);
+				if (element.nextElementSibling?.classList.contains('panel-title'))
+					return;
+
+				const title = document.createElement('span');
+				title.className = 'panel-title';
+				title.textContent = element.textContent;
+
+				element.after(title);
+			});
+
+			/* Wrap dynamic status tables without cloning or replacing them. */
+			elements.forEach((element) => {
+				if (!element.matches(
+					'#status_leases, #status_leases6, #wifi_assoclist_table'
+				))
+					return;
+
+				if (element.parentElement?.classList.contains('opentomato-table-scroll'))
+					return;
+
+				const wrapper = document.createElement('div');
+				wrapper.className = 'opentomato-table-scroll';
+
+				element.before(wrapper);
+				wrapper.appendChild(element);
+			});
+
+			/*
+			 * Identify physical port grids by their port icon images.
+			 * Do not apply this layout to ordinary logical interface cards.
+			 */
+			const cards = elements.filter((element) =>
+				element.matches('.ifacebox') &&
+				element.querySelector('.ifacebox-body img[src*="/icons/port_"]')
+			);
+
+			const parents = new Set(cards.map((card) => card.parentElement));
+
+			parents.forEach((parent) => {
+				if (!parent)
+					return;
+
+				const allCards = Array.from(parent.querySelectorAll('.ifacebox'));
+
+				if (allCards.length === 0)
+					return;
+
+				const allArePortCards = allCards.every((card) =>
+					card.querySelector('.ifacebox-body img[src*="/icons/port_"]')
+				);
+
+				if (allArePortCards)
+					parent.classList.add('opentomato-port-grid');
+			});
+		};
+
+		processNode(root);
+
+		this.contentObserver = new MutationObserver((records) => {
+			records.forEach((record) => {
+				record.addedNodes.forEach((node) => {
+					processNode(node);
+				});
+			});
+		});
+
+		this.contentObserver.observe(root, {
+			childList: true,
+			subtree: true
 		});
 	}
 });
