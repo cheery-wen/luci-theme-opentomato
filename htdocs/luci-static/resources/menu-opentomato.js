@@ -88,7 +88,7 @@ return baseclass.extend({
 				const link = E('a', {
 					'class': 'menu' + (isExpanded ? ' active' : ''),
 					'href': '#',
-					'data-title': _(child.title),
+					'data-title': child.title,
 					'aria-expanded': isExpanded ? 'true' : 'false'
 				}, [ _(child.title) ]);
 
@@ -107,7 +107,7 @@ return baseclass.extend({
 					}, [
 						E('a', {
 							'href': L.url(itemUrl),
-							'data-title': _(item.title)
+							'data-title': item.title
 						}, [ _(item.title) ])
 					]));
 				});
@@ -135,7 +135,7 @@ return baseclass.extend({
 				}, [
 					E('a', {
 						'href': L.url(childUrl),
-						'data-title': _(child.title)
+						'data-title': child.title
 					}, [ _(child.title) ])
 				]));
 			}
